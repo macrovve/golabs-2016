@@ -54,7 +54,7 @@ type MapReduce struct {
 	nReduce         int    // Number of Reduce jobs
 	file            string // Name of input file
 	MasterAddress   string
-	registerChannel chan string
+	registerChannel chan string // worker need to be registered
 	DoneChannel     chan bool
 	alive           bool
 	l               net.Listener
@@ -64,6 +64,7 @@ type MapReduce struct {
 	Workers map[string]*WorkerInfo
 
 	// add any additional state here
+	idleChannel chan string
 }
 
 func InitMapReduce(nmap int, nreduce int,
@@ -78,6 +79,7 @@ func InitMapReduce(nmap int, nreduce int,
 	mr.DoneChannel = make(chan bool)
 
 	// initialize any additional state here
+	mr.idleChannel = make(chan string)
 	return mr
 }
 
@@ -124,7 +126,7 @@ func (mr *MapReduce) StartRegistrationServer() {
 					conn.Close()
 				}()
 			} else {
-				DPrintf("RegistrationServer: accept error", err)
+				DPrintf("RegistrationServer: accept errori %s", err)
 				break
 			}
 		}
